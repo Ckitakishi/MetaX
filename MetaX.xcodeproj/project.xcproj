@@ -291,7 +291,8 @@
         { "path": "InfoPlist.xcstrings", "target-membership": [ "MetaX/resources" ] },
         { "path": "<PROJECT>/MetaX/LaunchScreen.storyboard", "target-membership": [ "MetaX/resources" ] },
         { "path": "ExifEnumMappings.json", "target-membership": [ "MetaX/resources" ] },
-        { "path": "MetaXDebug.storekit", "target-membership": [ "MetaX/resources" ] },
+        { "path": "PrivacyInfo.xcprivacy", "target-membership": [ "MetaX/resources" ] },
+        { "path": "MetaXDebug.storekit" },
       ],
     }, {
       "kind": "group",
