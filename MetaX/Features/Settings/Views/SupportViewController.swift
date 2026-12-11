@@ -38,6 +38,7 @@ final class SupportViewController: UIViewController, ViewModelObserving {
         label.font = Theme.Typography.poster
         label.textColor = Theme.Colors.text
         label.textAlignment = .center
+        label.numberOfLines = 0
         return label
     }()
 
@@ -105,6 +106,14 @@ final class SupportViewController: UIViewController, ViewModelObserving {
         return sv
     }()
 
+    private let separatorDotLabel: UILabel = {
+        let dot = UILabel()
+        dot.text = "•"
+        dot.font = Theme.Typography.footnote
+        dot.textColor = .tertiaryLabel
+        return dot
+    }()
+
     // MARK: - Initialization
 
     init(viewModel: SupportViewModel) {
@@ -125,6 +134,12 @@ final class SupportViewController: UIViewController, ViewModelObserving {
         setupBindings()
     }
 
+    private func updateLinksAxis() {
+        let isAccessibility = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        linksStack.axis = isAccessibility ? .vertical : .horizontal
+        separatorDotLabel.isHidden = isAccessibility
+    }
+
     // MARK: - UI Setup
 
     private func setupUI() {
@@ -132,8 +147,12 @@ final class SupportViewController: UIViewController, ViewModelObserving {
         setupNavigationBar()
 
         view.addSubview(scrollView)
-        view.addSubview(footerStack)
-        scrollView.addSubview(stackView)
+        scrollView.contentInsetAdjustmentBehavior = .never
+        let contentView = UIView()
+        contentView.translatesAutoresizingMaskIntoConstraints = false
+        scrollView.addSubview(contentView)
+        contentView.addSubview(stackView)
+        contentView.addSubview(footerStack)
 
         let headerStack = UIStackView(arrangedSubviews: [headerIconView, titleLabel, descriptionLabel])
         headerStack.axis = .vertical
@@ -150,27 +169,41 @@ final class SupportViewController: UIViewController, ViewModelObserving {
         footerStack.addArrangedSubview(legalDisclaimerLabel)
         footerStack.addArrangedSubview(linksStack)
         setupLinkButtons()
+        updateLinksAxis()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (
+            self: SupportViewController,
+            _: UITraitCollection
+        ) in
+            self.updateLinksAxis()
+        }
 
+        let preferredHeight = contentView.heightAnchor.constraint(equalTo: scrollView.frameLayoutGuide.heightAnchor)
+        preferredHeight.priority = .defaultLow
         NSLayoutConstraint.activate([
-            footerStack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 40),
-            footerStack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -40),
-            footerStack.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16),
-
             scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: footerStack.topAnchor, constant: -20),
+            scrollView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+            contentView.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
+            contentView.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor),
+            contentView.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor),
+            contentView.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
+            contentView.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor),
+            preferredHeight,
+            footerStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 40),
+            footerStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -40),
+            footerStack.topAnchor.constraint(greaterThanOrEqualTo: stackView.bottomAnchor, constant: 20),
+            footerStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -16),
 
-            stackView.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 60),
+            stackView.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 60),
             stackView.leadingAnchor.constraint(
-                equalTo: scrollView.frameLayoutGuide.leadingAnchor,
+                equalTo: contentView.leadingAnchor,
                 constant: Theme.Layout.horizontalMargin
             ),
             stackView.trailingAnchor.constraint(
-                equalTo: scrollView.frameLayoutGuide.trailingAnchor,
+                equalTo: contentView.trailingAnchor,
                 constant: -Theme.Layout.horizontalMargin
             ),
-            stackView.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -20),
         ])
     }
 
@@ -191,10 +224,9 @@ final class SupportViewController: UIViewController, ViewModelObserving {
             title: String(localized: .settingsPrivacyPolicy),
             url: AppConstants.privacyPolicyURL
         )
-        let dot = UILabel()
-        dot.text = "•"; dot.font = Theme.Typography.footnote; dot.textColor = .tertiaryLabel
-        linksStack.addArrangedSubview(termsBtn); linksStack.addArrangedSubview(dot); linksStack
-            .addArrangedSubview(privacyBtn)
+        linksStack.addArrangedSubview(termsBtn)
+        linksStack.addArrangedSubview(separatorDotLabel)
+        linksStack.addArrangedSubview(privacyBtn)
     }
 
     private func makeLinkButton(title: String, url: URL) -> UIButton {
@@ -217,7 +249,7 @@ final class SupportViewController: UIViewController, ViewModelObserving {
 
         observe(viewModel: viewModel, property: { $0.alertItem }) { [weak self] item in
             guard let self, let item else { return }
-            self.showSupportAlert(item)
+            showSupportAlert(item)
         }
     }
 
@@ -256,6 +288,7 @@ final class SupportProductCell: UIView, NeoBrutalistPressable {
         let l = UILabel()
         l.font = Theme.Typography.bodyMedium
         l.textColor = Theme.Colors.text
+        l.numberOfLines = 0
         return l
     }()
 
@@ -298,6 +331,7 @@ final class SupportProductCell: UIView, NeoBrutalistPressable {
     private func setupUI() {
         addSubview(cardView)
         stackedLayer = Theme.Shadows.applyStackedLayer(to: cardView, in: self)
+        priceLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
 
         let content = UIStackView(arrangedSubviews: [nameLabel, priceLoadingIndicator, priceLabel])
         content.axis = .horizontal; content.spacing = 16; content.alignment = .center

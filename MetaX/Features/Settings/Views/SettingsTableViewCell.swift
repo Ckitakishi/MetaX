@@ -35,6 +35,7 @@ class SettingsTableViewCell: UITableViewCell {
         let label = UILabel()
         label.font = Theme.Typography.bodyMedium
         label.textColor = Theme.Colors.text
+        label.numberOfLines = 0
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
@@ -44,6 +45,7 @@ class SettingsTableViewCell: UITableViewCell {
         label.font = Theme.Typography.footnote
         label.textColor = .secondaryLabel
         label.textAlignment = .right
+        label.numberOfLines = 1
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
@@ -59,8 +61,9 @@ class SettingsTableViewCell: UITableViewCell {
 
     // MARK: - Constraints
 
-    private var valueTrailingConstraint: NSLayoutConstraint?
-    private var valueChevronConstraint: NSLayoutConstraint?
+    private lazy var labelsStack = UIStackView(arrangedSubviews: [titleLabel, valueLabel])
+    private var labelsTrailingConstraint: NSLayoutConstraint?
+    private var labelsChevronConstraint: NSLayoutConstraint?
 
     // MARK: - Initialization
 
@@ -88,15 +91,23 @@ class SettingsTableViewCell: UITableViewCell {
 
         if item.type == .version {
             chevronImageView.isHidden = true
-            valueChevronConstraint?.isActive = false
-            valueTrailingConstraint?.isActive = true
+            labelsChevronConstraint?.isActive = false
+            labelsTrailingConstraint?.isActive = true
         } else {
             chevronImageView.isHidden = false
             let iconName = item.isExternal ? "arrow.up.forward.app" : "chevron.right"
             chevronImageView.image = UIImage(systemName: iconName)
-            valueTrailingConstraint?.isActive = false
-            valueChevronConstraint?.isActive = true
+            labelsTrailingConstraint?.isActive = false
+            labelsChevronConstraint?.isActive = true
         }
+    }
+
+    private func updateAxisForContentSize() {
+        let isAccessibility = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        labelsStack.axis = isAccessibility ? .vertical : .horizontal
+        labelsStack.spacing = isAccessibility ? 4 : 12
+        valueLabel.numberOfLines = isAccessibility ? 0 : 1
+        valueLabel.textAlignment = isAccessibility ? .natural : .right
     }
 
     func applyCardBorders(isFirst: Bool, isLast: Bool) {
@@ -113,18 +124,21 @@ class SettingsTableViewCell: UITableViewCell {
         contentView.addSubview(neoContainer)
 
         let targetView = neoContainer.contentView
-        for item in [iconBgView, titleLabel, valueLabel, chevronImageView] {
+        labelsStack.translatesAutoresizingMaskIntoConstraints = false
+        titleLabel.setContentCompressionResistancePriority(.required, for: .vertical)
+        valueLabel.setContentCompressionResistancePriority(.required, for: .vertical)
+        valueLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        valueLabel.setContentHuggingPriority(.defaultHigh, for: .horizontal)
+        for item in [iconBgView, labelsStack, chevronImageView] {
             targetView.addSubview(item)
         }
         iconBgView.addSubview(iconImageView)
 
-        let padding: CGFloat = 16
-
-        valueTrailingConstraint = valueLabel.trailingAnchor.constraint(
+        labelsTrailingConstraint = labelsStack.trailingAnchor.constraint(
             equalTo: targetView.trailingAnchor,
-            constant: -padding - 1
+            constant: -17
         )
-        valueChevronConstraint = valueLabel.trailingAnchor.constraint(
+        labelsChevronConstraint = labelsStack.trailingAnchor.constraint(
             equalTo: chevronImageView.leadingAnchor,
             constant: -8
         )
@@ -141,7 +155,7 @@ class SettingsTableViewCell: UITableViewCell {
             ),
             neoContainer.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
 
-            iconBgView.leadingAnchor.constraint(equalTo: targetView.leadingAnchor, constant: padding + 1),
+            iconBgView.leadingAnchor.constraint(equalTo: targetView.leadingAnchor, constant: 17),
             iconBgView.centerYAnchor.constraint(equalTo: targetView.centerYAnchor),
             iconBgView.widthAnchor.constraint(equalToConstant: 32),
             iconBgView.heightAnchor.constraint(equalToConstant: 32),
@@ -151,18 +165,24 @@ class SettingsTableViewCell: UITableViewCell {
             iconImageView.widthAnchor.constraint(equalToConstant: 18),
             iconImageView.heightAnchor.constraint(equalToConstant: 18),
 
-            titleLabel.leadingAnchor.constraint(equalTo: iconBgView.trailingAnchor, constant: 12),
-            titleLabel.centerYAnchor.constraint(equalTo: targetView.centerYAnchor),
-            titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: valueLabel.leadingAnchor, constant: -12),
+            labelsStack.leadingAnchor.constraint(equalTo: iconBgView.trailingAnchor, constant: 12),
+            labelsStack.centerYAnchor.constraint(equalTo: targetView.centerYAnchor),
+            labelsStack.topAnchor.constraint(greaterThanOrEqualTo: targetView.topAnchor, constant: 12),
+            labelsStack.bottomAnchor.constraint(lessThanOrEqualTo: targetView.bottomAnchor, constant: -12),
 
-            chevronImageView.trailingAnchor.constraint(equalTo: targetView.trailingAnchor, constant: -padding - 1),
+            chevronImageView.trailingAnchor.constraint(equalTo: targetView.trailingAnchor, constant: -17),
             chevronImageView.centerYAnchor.constraint(equalTo: targetView.centerYAnchor),
             chevronImageView.widthAnchor.constraint(equalToConstant: 12),
 
-            valueLabel.centerYAnchor.constraint(equalTo: targetView.centerYAnchor),
-            valueLabel.leadingAnchor.constraint(greaterThanOrEqualTo: titleLabel.trailingAnchor, constant: 12),
-
             targetView.heightAnchor.constraint(greaterThanOrEqualToConstant: 56),
         ])
+
+        updateAxisForContentSize()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (
+            cell: SettingsTableViewCell,
+            _: UITraitCollection
+        ) in
+            cell.updateAxisForContentSize()
+        }
     }
 }
