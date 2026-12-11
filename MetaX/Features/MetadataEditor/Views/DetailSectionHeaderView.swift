@@ -23,6 +23,7 @@ class DetailSectionHeaderView: UIView {
         let label = UILabel()
         label.font = Theme.Typography.subheadline
         label.textColor = Theme.Colors.text
+        label.numberOfLines = 2
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
@@ -57,15 +58,21 @@ class DetailSectionHeaderView: UIView {
         addSubview(indicatorBlock)
         addSubview(titleLabel)
 
+        let minHeight = heightAnchor.constraint(greaterThanOrEqualToConstant: Theme.Layout.sectionHeaderHeight)
+        minHeight.priority = .defaultHigh
+
         NSLayoutConstraint.activate([
+            minHeight,
+
             indicatorBlock.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Theme.Layout.standardPadding),
-            indicatorBlock.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -20),
+            indicatorBlock.centerYAnchor.constraint(equalTo: titleLabel.centerYAnchor),
             indicatorBlock.widthAnchor.constraint(equalToConstant: 8),
             indicatorBlock.heightAnchor.constraint(equalToConstant: 8),
 
             titleLabel.leadingAnchor.constraint(equalTo: indicatorBlock.trailingAnchor, constant: 12),
             titleLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Theme.Layout.standardPadding),
-            titleLabel.centerYAnchor.constraint(equalTo: indicatorBlock.centerYAnchor),
+            titleLabel.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 12),
+            titleLabel.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -14),
         ])
     }
 }

@@ -47,12 +47,19 @@ class PhotoGridViewController: UIViewController, ViewModelObserving {
         menu: createSortMenu()
     )
 
-    private lazy var selectionBarButtonItem = UIBarButtonItem(
-        title: String(localized: .batchSelect),
-        style: .plain,
-        target: self,
-        action: #selector(enterSelectionMode)
-    )
+    private lazy var selectionBarButtonItem: UIBarButtonItem = {
+        let item = UIBarButtonItem(
+            title: String(localized: .batchSelect),
+            style: .plain,
+            target: self,
+            action: #selector(enterSelectionMode)
+        )
+        item.accessibilityLabel = String(localized: .batchSelect)
+        if #available(iOS 27.1, *) {
+            item.axisBehavior = .verticalPreferred
+        }
+        return item
+    }()
 
     private lazy var selectionActionsBarButtonItem = UIBarButtonItem(
         image: UIImage(systemName: "ellipsis"),
@@ -74,8 +81,7 @@ class PhotoGridViewController: UIViewController, ViewModelObserving {
 
     private func calculateColumns(for width: CGFloat) -> Int {
         let actualWidth = width > 0 ? width : view.bounds.width
-        guard traitCollection.horizontalSizeClass == .regular else { return 3 }
-        let minColumnWidth: CGFloat = 200
+        let minColumnWidth: CGFloat = traitCollection.horizontalSizeClass == .regular ? 200 : 140
         return max(3, Int(actualWidth / minColumnWidth))
     }
 
@@ -110,21 +116,42 @@ class PhotoGridViewController: UIViewController, ViewModelObserving {
         setupUI()
         setupBindings()
 
+        if #available(iOS 27.1, *) {
+            registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge) {
+                (self: PhotoGridViewController, _: UITraitCollection) in
+                self.setupNavigationBar()
+            }
+        }
+
         viewModel.loadDefaultPhotosIfNeeded()
+    }
+
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        setupNavigationBar()
     }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
 
         let currentWidth = view.safeAreaLayoutGuide.layoutFrame.width
-        if currentWidth > 0, abs(lastLayoutWidth - currentWidth) > 1.0 {
-            lastLayoutWidth = currentWidth
-            collectionView.setCollectionViewLayout(createLayout(for: currentWidth), animated: false)
-            updateThumbnailSize()
-        }
+        let currentColumns = columns
+        let currentScale = traitCollection.displayScale
+        let needsLayout = abs(lastLayoutWidth - currentWidth) > 1.0 ||
+            lastLayoutColumns != currentColumns ||
+            lastDisplayScale != currentScale
+        guard currentWidth > 0, needsLayout else { return }
+
+        lastLayoutWidth = currentWidth
+        lastLayoutColumns = currentColumns
+        lastDisplayScale = currentScale
+        collectionView.setCollectionViewLayout(createLayout(for: currentWidth), animated: false)
+        updateThumbnailSize()
     }
 
     private var lastLayoutWidth: CGFloat = 0
+    private var lastLayoutColumns = 0
+    private var lastDisplayScale: CGFloat = 0
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
@@ -154,16 +181,30 @@ class PhotoGridViewController: UIViewController, ViewModelObserving {
 
     private func renderNavigationBar(for state: NavigationBarState) {
         updateMenus(for: state)
+        let usesVerticalBar: Bool = if #available(iOS 27.1, *) {
+            traitCollection.verticalBarEdge != .unspecified
+        } else {
+            false
+        }
+        selectionBarButtonItem.image = usesVerticalBar ? UIImage(systemName: "checkmark.circle") : nil
 
         switch state {
         case let .normal(canSort):
             title = defaultTitle
             navigationItem.leftBarButtonItem = nil
-            navigationItem.rightBarButtonItems = rightBarButtonItems(canSort: canSort, isSelecting: false)
+            navigationItem.rightBarButtonItems = rightBarButtonItems(
+                canSort: canSort,
+                isSelecting: false,
+                usesVerticalBar: usesVerticalBar
+            )
         case let .selecting(selectedCount, canSort):
             title = selectionTitle(for: selectedCount)
             navigationItem.leftBarButtonItem = closeSelectionBarButtonItem
-            navigationItem.rightBarButtonItems = rightBarButtonItems(canSort: canSort, isSelecting: true)
+            navigationItem.rightBarButtonItems = rightBarButtonItems(
+                canSort: canSort,
+                isSelecting: true,
+                usesVerticalBar: usesVerticalBar
+            )
         }
     }
 
@@ -219,10 +260,12 @@ class PhotoGridViewController: UIViewController, ViewModelObserving {
             : String(localized: .batchSelectItems)
     }
 
-    private func rightBarButtonItems(canSort: Bool, isSelecting: Bool) -> [UIBarButtonItem] {
+    private func rightBarButtonItems(canSort: Bool, isSelecting: Bool, usesVerticalBar: Bool) -> [UIBarButtonItem] {
         var items: [UIBarButtonItem] = [isSelecting ? selectionActionsBarButtonItem : selectionBarButtonItem]
         if canSort {
-            items.append(barButtonSpacerItem)
+            if !usesVerticalBar {
+                items.append(barButtonSpacerItem)
+            }
             items.append(sortBarButtonItem)
         }
         return items
@@ -402,7 +445,7 @@ class PhotoGridViewController: UIViewController, ViewModelObserving {
 extension PhotoGridViewController: UICollectionViewDataSource, UICollectionViewDelegate {
 
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        return viewModel.numberOfItems
+        viewModel.numberOfItems
     }
 
     func collectionView(
@@ -428,7 +471,7 @@ extension PhotoGridViewController: UICollectionViewDataSource, UICollectionViewD
         )
 
         // Keep collection view selection state in sync with viewModel
-        if viewModel.isSelecting && isSelected {
+        if viewModel.isSelecting, isSelected {
             collectionView.selectItem(at: indexPath, animated: false, scrollPosition: [])
         }
 
@@ -468,7 +511,7 @@ extension PhotoGridViewController: UICollectionViewDataSource, UICollectionViewD
         _ collectionView: UICollectionView,
         shouldBeginMultipleSelectionInteractionAt indexPath: IndexPath
     ) -> Bool {
-        return viewModel.isSelecting
+        viewModel.isSelecting
     }
 
     func collectionView(
@@ -494,6 +537,6 @@ extension UICollectionView {
         guard let allLayoutAttributes = collectionViewLayout.layoutAttributesForElements(in: rect) else {
             return []
         }
-        return allLayoutAttributes.map { $0.indexPath }
+        return allLayoutAttributes.map(\.indexPath)
     }
 }

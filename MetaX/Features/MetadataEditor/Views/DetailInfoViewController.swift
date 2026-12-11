@@ -28,6 +28,7 @@ class DetailInfoViewController: UIViewController, ViewModelObserving {
     // MARK: - Dependencies
 
     private let viewModel: DetailInfoViewModel
+    private var lastHeroTargetSize: CGSize = .zero
 
     // MARK: - Intent Closures
 
@@ -99,7 +100,7 @@ class DetailInfoViewController: UIViewController, ViewModelObserving {
             image: UIImage(systemName: "trash"),
             attributes: .destructive
         ) { [weak self] _ in
-            self?.clearAllMetadata()
+            Task { await self?.clearAllMetadata() }
         }
 
         var actions: [UIMenuElement] = [editAction]
@@ -131,7 +132,7 @@ class DetailInfoViewController: UIViewController, ViewModelObserving {
     }
 
     func configure(with asset: PHAsset?, collection: PHAssetCollection?) {
-        if let asset = asset {
+        if let asset {
             viewModel.configure(with: asset, collection: collection)
         }
     }
@@ -149,7 +150,8 @@ class DetailInfoViewController: UIViewController, ViewModelObserving {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         updateHeaderHeight()
-        viewModel.loadHeroContent(targetSize: targetSize)
+        lastHeroTargetSize = .zero
+        refreshHeroContentIfNeeded()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -181,6 +183,7 @@ class DetailInfoViewController: UIViewController, ViewModelObserving {
         view.addSubview(tableView)
         tableView.delegate = self
         tableView.dataSource = self
+        tableView.estimatedSectionHeaderHeight = Theme.Layout.sectionHeaderHeight
         tableView.register(
             DetailTableViewCell.self,
             forCellReuseIdentifier: String(describing: DetailTableViewCell.self)
@@ -303,6 +306,17 @@ class DetailInfoViewController: UIViewController, ViewModelObserving {
         super.viewDidLayoutSubviews()
         updateHeaderHeight()
         updateBadgePosition()
+        refreshHeroContentIfNeeded()
+    }
+
+    private func refreshHeroContentIfNeeded() {
+        let size = targetSize
+        guard view.window != nil, size.width > 0, size.height > 0 else { return }
+        let widthChanged = abs(size.width - lastHeroTargetSize.width) > 1.0
+        let heightChanged = abs(size.height - lastHeroTargetSize.height) > 1.0
+        guard widthChanged || heightChanged else { return }
+        lastHeroTargetSize = size
+        viewModel.loadHeroContent(targetSize: size)
     }
 
     private func updateBadgePosition() {
@@ -398,7 +412,7 @@ class DetailInfoViewController: UIViewController, ViewModelObserving {
         }
 
         observe(viewModel: viewModel, property: { $0.error }) { [weak self] error in
-            if let error = error {
+            if let error {
                 HUD.showError(with: error.localizedDescription)
                 if case .metadata(.unsupportedMediaType) = error {
                     // Safety: Perform navigation on the next runloop to avoid UINavigationBar
@@ -445,20 +459,19 @@ class DetailInfoViewController: UIViewController, ViewModelObserving {
         }
 
         observe(viewModel: viewModel, property: { $0.asset }) { [weak self] _ in
-            guard let self = self, isViewLoaded, view.window != nil else { return }
-            viewModel.loadHeroContent(targetSize: targetSize)
+            guard let self, isViewLoaded, view.window != nil else { return }
+            lastHeroTargetSize = .zero
+            refreshHeroContentIfNeeded()
         }
     }
 
     // MARK: - Actions
 
-    @objc private func clearAllMetadata() {
-        Task {
-            guard let mode = await requestSaveMode?(nil) else { return }
-            await viewModel.clearAllMetadata(saveMode: mode) { [weak self] warning in
-                guard let self else { return false }
-                return await Alert.confirm(title: warning.title, message: warning.message, on: self)
-            }
+    private func clearAllMetadata() async {
+        guard let mode = await requestSaveMode?(self) else { return }
+        await viewModel.clearAllMetadata(saveMode: mode) { [weak self] warning in
+            guard let self else { return false }
+            return await Alert.confirm(title: warning.title, message: warning.message, on: self)
         }
     }
 
@@ -481,11 +494,11 @@ class DetailInfoViewController: UIViewController, ViewModelObserving {
 extension DetailInfoViewController: UITableViewDataSource, UITableViewDelegate {
 
     func numberOfSections(in tableView: UITableView) -> Int {
-        return viewModel.sections.count
+        viewModel.sections.count
     }
 
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return viewModel.sections[section].rows.count
+        viewModel.sections[section].rows.count
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -528,7 +541,7 @@ extension DetailInfoViewController: UITableViewDataSource, UITableViewDelegate {
     }
 
     func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
-        return Theme.Layout.sectionHeaderHeight
+        UITableView.automaticDimension
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
