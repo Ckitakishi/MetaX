@@ -72,6 +72,7 @@ final class BatchEditFlowController {
         let confirmed = await Alert.confirm(
             title: String(localized: .viewClearAllMetadata),
             message: String(localized: .batchClearConfirmMessage(assets.count)),
+            confirmStyle: .destructive,
             on: source
         )
         guard confirmed else { return }
@@ -120,7 +121,9 @@ final class BatchEditFlowController {
         if let photoGrid = dismissTarget as? PhotoGridViewController {
             photoGrid.resetBatchSelectionMode()
         }
-        dismissTarget.dismiss(animated: true)
+        if dismissTarget.presentedViewController != nil {
+            dismissTarget.dismiss(animated: true)
+        }
     }
 
     private func awaitBatchEditorResult(

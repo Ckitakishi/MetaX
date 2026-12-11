@@ -17,9 +17,7 @@ final class SaveModePicker {
         await withCheckedContinuation { continuation in
             let onceGuard = OnceGuard(continuation)
             let vc = SaveOptionsViewController(batchMode: batchMode)
-            if UIDevice.current.userInterfaceIdiom == .pad {
-                vc.modalPresentationStyle = .pageSheet
-            }
+            vc.modalPresentationStyle = .pageSheet
             vc.onSelect = { mode in
                 onceGuard.resume(returning: mode)
             }

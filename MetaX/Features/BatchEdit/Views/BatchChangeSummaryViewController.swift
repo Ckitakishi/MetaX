@@ -43,10 +43,13 @@ final class BatchChangeSummaryViewController: UIViewController, UITableViewDataS
             )
 
             let nav = UINavigationController(rootViewController: vc)
+            nav.modalPresentationStyle = .pageSheet
             if let sheet = nav.sheetPresentationController {
                 sheet.detents = [.medium(), .large()]
                 sheet.prefersGrabberVisible = true
-                sheet.preferredCornerRadius = 20
+                if #unavailable(iOS 26.0) {
+                    sheet.preferredCornerRadius = 20
+                }
             }
 
             vc.onConfirm = { [weak nav] in
@@ -70,6 +73,13 @@ final class BatchChangeSummaryViewController: UIViewController, UITableViewDataS
     private let displayRows: [DisplayRow]
     var onConfirm: (() -> Void)?
     var onCancel: (() -> Void)?
+
+    private lazy var cancelButton = UIBarButtonItem(
+        title: cancelTitle, style: .plain, target: self, action: #selector(cancelTapped)
+    )
+    private lazy var confirmButton = UIBarButtonItem(
+        title: confirmTitle, style: .done, target: self, action: #selector(confirmTapped)
+    )
 
     private let tableView: UITableView = {
         let tableView = UITableView(frame: .zero, style: .plain)
@@ -113,23 +123,38 @@ final class BatchChangeSummaryViewController: UIViewController, UITableViewDataS
         setupUI()
     }
 
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        if #available(iOS 27.1, *) {
+            updateBarRepresentations()
+        }
+    }
+
+    @available(iOS 27.1, *)
+    private func updateBarRepresentations() {
+        let usesVerticalBar = traitCollection.verticalBarEdge != .unspecified
+        cancelButton.image = usesVerticalBar ? UIImage(systemName: "xmark") : nil
+        confirmButton.image = usesVerticalBar ? UIImage(systemName: "arrow.forward") : nil
+    }
+
     private func setupUI() {
         title = titleText
         view.backgroundColor = Theme.Colors.mainBackground
 
-        navigationItem.leftBarButtonItem = UIBarButtonItem(
-            title: cancelTitle,
-            style: .plain,
-            target: self,
-            action: #selector(cancelTapped)
-        )
-        navigationItem.rightBarButtonItem = UIBarButtonItem(
-            title: confirmTitle,
-            style: .done,
-            target: self,
-            action: #selector(confirmTapped)
-        )
-        navigationItem.rightBarButtonItem?.tintColor = Theme.Colors.accent
+        cancelButton.accessibilityLabel = cancelTitle
+        confirmButton.accessibilityLabel = confirmTitle
+        confirmButton.tintColor = Theme.Colors.accent
+        navigationItem.leftBarButtonItem = cancelButton
+        navigationItem.rightBarButtonItem = confirmButton
+        if #available(iOS 27.1, *) {
+            cancelButton.axisBehavior = .verticalPreferred
+            confirmButton.axisBehavior = .verticalPreferred
+            updateBarRepresentations()
+            registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge) {
+                (self: BatchChangeSummaryViewController, _: UITraitCollection) in
+                self.updateBarRepresentations()
+            }
+        }
 
         tableView.dataSource = self
         tableView.delegate = self
@@ -223,7 +248,7 @@ private final class BatchChangeSummaryHeaderCell: UITableViewCell {
             headerView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             headerView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             headerView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
-            headerView.heightAnchor.constraint(equalToConstant: Theme.Layout.sectionHeaderHeight),
+            headerView.heightAnchor.constraint(greaterThanOrEqualToConstant: Theme.Layout.sectionHeaderHeight),
         ])
     }
 

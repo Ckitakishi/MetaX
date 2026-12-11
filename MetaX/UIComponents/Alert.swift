@@ -18,6 +18,7 @@ final class Alert {
         message: String,
         confirmTitle: String,
         cancelTitle: String,
+        confirmStyle: UIAlertAction.Style = .default,
         on presenter: UIViewController
     ) async -> Bool {
         await withCheckedContinuation { continuation in
@@ -25,7 +26,7 @@ final class Alert {
             alert.addAction(UIAlertAction(title: cancelTitle, style: .cancel) { _ in
                 continuation.resume(returning: false)
             })
-            alert.addAction(UIAlertAction(title: confirmTitle, style: .default) { _ in
+            alert.addAction(UIAlertAction(title: confirmTitle, style: confirmStyle) { _ in
                 continuation.resume(returning: true)
             })
             presenter.present(alert, animated: true)
@@ -45,12 +46,18 @@ final class Alert {
 
     /// Presents a confirmation dialog with "Continue" and "Cancel" buttons.
     /// Returns `true` if the user chose "Continue", `false` otherwise.
-    static func confirm(title: String, message: String, on presenter: UIViewController) async -> Bool {
+    static func confirm(
+        title: String,
+        message: String,
+        confirmStyle: UIAlertAction.Style = .default,
+        on presenter: UIViewController
+    ) async -> Bool {
         await confirm(
             title: title,
             message: message,
             confirmTitle: String(localized: .alertContinue),
             cancelTitle: String(localized: .alertCancel),
+            confirmStyle: confirmStyle,
             on: presenter
         )
     }

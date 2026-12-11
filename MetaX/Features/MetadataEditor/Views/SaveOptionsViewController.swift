@@ -15,6 +15,8 @@ final class SaveOptionsViewController: UIViewController, ViewModelObserving, UIA
 
     private let viewModel: SaveOptionsViewModel
     private var didSelectOption = false
+    private let scrollView = UIScrollView()
+    private var lastLayoutWidth: CGFloat = 0
 
     init(batchMode: Bool = false) {
         viewModel = SaveOptionsViewModel(batchMode: batchMode)
@@ -34,42 +36,94 @@ final class SaveOptionsViewController: UIViewController, ViewModelObserving, UIA
         return stack
     }()
 
+    /// Let this compact chooser use the full horizontal space on Duo.
+    @available(iOS 27.1, *)
+    override var preferredVerticalBarBehavior: UIVerticalBarBehavior { .disabled }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        // Let the sheet own vertical drags unless its content actually overflows.
+        let needsScrolling = scrollView.contentSize.height > scrollView.bounds.height + 0.5
+        if scrollView.isScrollEnabled != needsScrolling {
+            scrollView.isScrollEnabled = needsScrolling
+        }
+        guard !isBeingDismissed else { return }
+        let width = view.safeAreaLayoutGuide.layoutFrame.width
+        guard width > 0, abs(width - lastLayoutWidth) > 0.5 else { return }
+        lastLayoutWidth = width
+        Task { @MainActor [weak self] in
+            guard let self, !isBeingDismissed else { return }
+            sheetPresentationController?.invalidateDetents()
+        }
+    }
+
+    private var fittingContentSize: CGSize? {
+        let safeWidth = view.safeAreaLayoutGuide.layoutFrame.width
+        let containerWidth = safeWidth > 0 ? safeWidth : view.bounds.width
+        let width = containerWidth - 32
+        guard width > 0 else { return nil }
+        let contentHeight = containerStack.systemLayoutSizeFitting(
+            CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
+            withHorizontalFittingPriority: .required,
+            verticalFittingPriority: .fittingSizeLevel
+        ).height
+        return CGSize(width: width, height: ceil(contentHeight) + 48 + 20)
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         setupUI()
         setupBindings()
     }
 
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
         presentationController?.delegate = self
     }
 
     private func setupUI() {
         view.backgroundColor = Theme.Colors.sheetBackground
-        view.addSubview(containerStack)
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
+        scrollView.contentInsetAdjustmentBehavior = .never
+        view.addSubview(scrollView)
+        scrollView.addSubview(containerStack)
 
         NSLayoutConstraint.activate([
-            containerStack.topAnchor.constraint(equalTo: view.topAnchor, constant: 48),
-            containerStack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
-            containerStack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-            containerStack.bottomAnchor.constraint(lessThanOrEqualTo: view.bottomAnchor, constant: -20),
+            scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            scrollView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+            containerStack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 48),
+            containerStack.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor, constant: 16),
+            containerStack.trailingAnchor.constraint(
+                equalTo: scrollView.contentLayoutGuide.trailingAnchor,
+                constant: -16
+            ),
+            containerStack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -20),
+            containerStack.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor, constant: -32),
         ])
 
         if let sheet = sheetPresentationController {
             sheet.detents = [
-                .custom { [weak self] _ in
-                    guard let self else { return 256 }
-                    let contentHeight = self.containerStack.systemLayoutSizeFitting(
-                        CGSize(width: self.view.bounds.width - 32, height: UIView.layoutFittingCompressedSize.height),
-                        withHorizontalFittingPriority: .required,
-                        verticalFittingPriority: .fittingSizeLevel
-                    ).height
-                    return contentHeight + 48 + 20
+                .custom { [weak self] context in
+                    guard let self else { return nil }
+                    let height = fittingContentSize?.height ?? 256
+                    // UIKit adds the bottom safe area to the resolved detent.
+                    return min(context.maximumDetentValue, height)
                 },
             ]
             sheet.prefersGrabberVisible = true
-            sheet.preferredCornerRadius = 20
+            sheet.prefersEdgeAttachedInCompactHeight = true
+            if #unavailable(iOS 26.0) {
+                sheet.preferredCornerRadius = 20
+            }
+        }
+
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (
+            self: SaveOptionsViewController,
+            _: UITraitCollection
+        ) in
+            self.sheetPresentationController?.invalidateDetents()
         }
     }
 
@@ -139,6 +193,7 @@ private final class OptionCardView: UIView {
         let l = UILabel()
         l.font = Theme.Typography.headline
         l.textColor = Theme.Colors.text
+        l.numberOfLines = 0
         return l
     }()
 
@@ -212,7 +267,7 @@ private final class OptionCardView: UIView {
     @objc private func handleTap() {
         UIView.animate(withDuration: Theme.Animation.pressEffect, animations: { [weak self] in
             guard let self else { return }
-            self.transform = CGAffineTransform(
+            transform = CGAffineTransform(
                 translationX: Theme.Shadows.pressedTranslation,
                 y: Theme.Shadows.pressedTranslation
             )

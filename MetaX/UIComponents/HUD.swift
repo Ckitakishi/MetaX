@@ -104,11 +104,16 @@ final class HUD {
 
         configureContent(for: type, in: stackView, label: messageLabel, hud: hud)
 
+        let centerYConstraint = hud.centerYAnchor.constraint(equalTo: container.safeAreaLayoutGuide.centerYAnchor)
+        centerYConstraint.priority = .defaultHigh
+
         NSLayoutConstraint.activate([
-            hud.centerXAnchor.constraint(equalTo: container.centerXAnchor),
-            hud.centerYAnchor.constraint(equalTo: container.centerYAnchor),
+            hud.centerXAnchor.constraint(equalTo: container.safeAreaLayoutGuide.centerXAnchor),
+            centerYConstraint,
+            hud.topAnchor.constraint(greaterThanOrEqualTo: container.safeAreaLayoutGuide.topAnchor, constant: 16),
+            hud.bottomAnchor.constraint(lessThanOrEqualTo: container.keyboardLayoutGuide.topAnchor, constant: -16),
             hud.widthAnchor.constraint(greaterThanOrEqualToConstant: 120),
-            hud.widthAnchor.constraint(lessThanOrEqualTo: container.widthAnchor, multiplier: 0.8),
+            hud.widthAnchor.constraint(lessThanOrEqualTo: container.safeAreaLayoutGuide.widthAnchor, multiplier: 0.8),
 
             stackView.topAnchor.constraint(equalTo: hud.topAnchor, constant: 20),
             stackView.leadingAnchor.constraint(equalTo: hud.leadingAnchor, constant: 20),
@@ -128,8 +133,8 @@ final class HUD {
         let generation = showGeneration
         Task { [weak self] in
             try? await Task.sleep(for: .seconds(2))
-            guard let self, self.showGeneration == generation else { return }
-            self.hide()
+            guard let self, showGeneration == generation else { return }
+            hide()
         }
     }
 

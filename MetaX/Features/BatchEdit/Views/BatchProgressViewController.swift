@@ -225,19 +225,22 @@ final class BatchProgressViewController: UIViewController, ViewModelObserving {
     private func setupUI() {
         view.backgroundColor = .clear
         isModalInPresentation = true
+        setupBackground()
+        setupScrollableCard()
 
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (
+            self: BatchProgressViewController,
+            _: UITraitCollection
+        ) in
+            self.updateThemeColors()
+        }
+
+        updateProgress(completed: 0, total: totalCount)
+    }
+
+    private func setupBackground() {
         view.addSubview(blurView)
         view.addSubview(dimmingView)
-        view.addSubview(cardView)
-        cardView.addSubview(headerBar)
-        headerBar.addSubview(headerIconView)
-        headerBar.addSubview(headerLabel)
-        headerBar.addSubview(headerCountLabel)
-        cardView.addSubview(headerDivider)
-        cardView.addSubview(statusLabel)
-        cardView.addSubview(detailLabel)
-        cardView.addSubview(progressView)
-        cardView.addSubview(actionButton)
 
         NSLayoutConstraint.activate([
             blurView.topAnchor.constraint(equalTo: view.topAnchor),
@@ -249,12 +252,64 @@ final class BatchProgressViewController: UIViewController, ViewModelObserving {
             dimmingView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             dimmingView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             dimmingView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+        ])
+    }
 
-            cardView.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-            cardView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
-            cardView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
-            cardView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+    private func setupScrollableCard() {
+        let cardScrollView = UIScrollView()
+        let cardContentView = UIView()
+        cardScrollView.translatesAutoresizingMaskIntoConstraints = false
+        cardScrollView.contentInsetAdjustmentBehavior = .never
+        cardContentView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(cardScrollView)
+        cardScrollView.addSubview(cardContentView)
+        cardContentView.addSubview(cardView)
+        setupCardHeader()
+        setupCardContent()
 
+        let preferredContentHeight = cardContentView.heightAnchor
+            .constraint(equalTo: cardScrollView.frameLayoutGuide.heightAnchor)
+        preferredContentHeight.priority = .defaultLow
+        let maxContainerWidth = cardView.widthAnchor
+            .constraint(lessThanOrEqualTo: cardContentView.widthAnchor, constant: -48)
+        maxContainerWidth.priority = UILayoutPriority(999)
+        let preferredCardWidth = cardView.widthAnchor.constraint(equalTo: cardContentView.widthAnchor, constant: -48)
+        preferredCardWidth.priority = .defaultHigh
+        NSLayoutConstraint.activate([
+            cardScrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            cardScrollView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            cardScrollView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
+            cardScrollView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+            cardContentView.topAnchor.constraint(equalTo: cardScrollView.contentLayoutGuide.topAnchor),
+            cardContentView.leadingAnchor.constraint(equalTo: cardScrollView.contentLayoutGuide.leadingAnchor),
+            cardContentView.trailingAnchor.constraint(equalTo: cardScrollView.contentLayoutGuide.trailingAnchor),
+            cardContentView.bottomAnchor.constraint(equalTo: cardScrollView.contentLayoutGuide.bottomAnchor),
+            cardContentView.widthAnchor.constraint(equalTo: cardScrollView.frameLayoutGuide.widthAnchor),
+            preferredContentHeight,
+            cardView.centerYAnchor.constraint(equalTo: cardContentView.centerYAnchor),
+            cardView.centerXAnchor.constraint(equalTo: cardContentView.centerXAnchor),
+            cardView.topAnchor.constraint(greaterThanOrEqualTo: cardContentView.topAnchor, constant: 24),
+            cardView.bottomAnchor.constraint(lessThanOrEqualTo: cardContentView.bottomAnchor, constant: -24),
+            cardView.widthAnchor.constraint(lessThanOrEqualToConstant: 520),
+            maxContainerWidth,
+            preferredCardWidth,
+        ])
+
+        stackedLayer = Theme.Shadows.applyStackedLayer(
+            to: cardView,
+            in: cardContentView,
+            color: Theme.Colors.tagBackground
+        )
+    }
+
+    private func setupCardHeader() {
+        cardView.addSubview(headerBar)
+        headerBar.addSubview(headerIconView)
+        headerBar.addSubview(headerLabel)
+        headerBar.addSubview(headerCountLabel)
+        cardView.addSubview(headerDivider)
+
+        NSLayoutConstraint.activate([
             headerBar.topAnchor.constraint(equalTo: cardView.topAnchor),
             headerBar.leadingAnchor.constraint(equalTo: cardView.leadingAnchor),
             headerBar.trailingAnchor.constraint(equalTo: cardView.trailingAnchor),
@@ -278,7 +333,16 @@ final class BatchProgressViewController: UIViewController, ViewModelObserving {
             headerDivider.leadingAnchor.constraint(equalTo: cardView.leadingAnchor),
             headerDivider.trailingAnchor.constraint(equalTo: cardView.trailingAnchor),
             headerDivider.heightAnchor.constraint(equalToConstant: 1),
+        ])
+    }
 
+    private func setupCardContent() {
+        cardView.addSubview(statusLabel)
+        cardView.addSubview(detailLabel)
+        cardView.addSubview(progressView)
+        cardView.addSubview(actionButton)
+
+        NSLayoutConstraint.activate([
             statusLabel.topAnchor.constraint(equalTo: headerDivider.bottomAnchor, constant: 34),
             statusLabel.leadingAnchor.constraint(equalTo: cardView.leadingAnchor, constant: 28),
             statusLabel.trailingAnchor.constraint(equalTo: cardView.trailingAnchor, constant: -28),
@@ -297,17 +361,6 @@ final class BatchProgressViewController: UIViewController, ViewModelObserving {
             actionButton.bottomAnchor.constraint(equalTo: cardView.bottomAnchor, constant: -24),
             actionButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
         ])
-
-        stackedLayer = Theme.Shadows.applyStackedLayer(to: cardView, in: view, color: Theme.Colors.tagBackground)
-
-        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (
-            self: BatchProgressViewController,
-            _: UITraitCollection
-        ) in
-            self.updateThemeColors()
-        }
-
-        updateProgress(completed: 0, total: totalCount)
     }
 
     private func updateThemeColors() {
@@ -364,11 +417,10 @@ final class BatchProgressViewController: UIViewController, ViewModelObserving {
         detailLabel.text = message.secondary
         detailLabel.isHidden = message.secondary == nil
 
-        let progress: Float
-        if totalCount == 0 {
-            progress = 1
+        let progress: Float = if totalCount == 0 {
+            1
         } else {
-            progress = result.cancelled ? Float(processedCount) / Float(totalCount) : 1
+            result.cancelled ? Float(processedCount) / Float(totalCount) : 1
         }
         progressView.setProgress(progress, animated: true)
 
