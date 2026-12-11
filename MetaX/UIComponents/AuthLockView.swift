@@ -101,7 +101,14 @@ final class AuthLockView: UIView {
         stack.alignment = .center
         stack.translatesAutoresizingMaskIntoConstraints = false
 
-        addSubview(stack)
+        let scrollView = UIScrollView()
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
+        scrollView.contentInsetAdjustmentBehavior = .never
+        let contentView = UIView()
+        contentView.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(scrollView)
+        scrollView.addSubview(contentView)
+        contentView.addSubview(stack)
         buttonContainer.addSubview(actionButton)
 
         shadowView.backgroundColor = Theme.Colors.accent
@@ -111,10 +118,33 @@ final class AuthLockView: UIView {
         Theme.Shadows.applyCardBorder(to: shadowView.layer)
 
         let offset = Theme.Shadows.layerOffset
+        let preferredHeight = contentView.heightAnchor.constraint(equalTo: scrollView.frameLayoutGuide.heightAnchor)
+        preferredHeight.priority = .defaultLow
+        actionButton.titleLabel?.numberOfLines = 0
         NSLayoutConstraint.activate([
-            stack.centerYAnchor.constraint(equalTo: centerYAnchor),
-            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Theme.Layout.horizontalMargin * 2),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Theme.Layout.horizontalMargin * 2),
+            scrollView.topAnchor.constraint(equalTo: safeAreaLayoutGuide.topAnchor),
+            scrollView.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor),
+            contentView.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
+            contentView.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor),
+            contentView.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor),
+            contentView.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
+            contentView.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor),
+            preferredHeight,
+            stack.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
+            stack.topAnchor.constraint(greaterThanOrEqualTo: contentView.topAnchor, constant: 24),
+            stack.bottomAnchor.constraint(lessThanOrEqualTo: contentView.bottomAnchor, constant: -24),
+            stack.leadingAnchor.constraint(
+                equalTo: contentView.leadingAnchor,
+                constant: Theme.Layout.horizontalMargin * 2
+            ),
+            stack.trailingAnchor.constraint(
+                equalTo: contentView.trailingAnchor,
+                constant: -Theme.Layout.horizontalMargin * 2
+            ),
+            buttonContainer.widthAnchor.constraint(lessThanOrEqualTo: stack.widthAnchor),
+            actionButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
 
             actionButton.topAnchor.constraint(equalTo: buttonContainer.topAnchor),
             actionButton.leadingAnchor.constraint(equalTo: buttonContainer.leadingAnchor),

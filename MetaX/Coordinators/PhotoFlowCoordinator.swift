@@ -27,7 +27,7 @@ final class PhotoFlowCoordinator: NSObject, Coordinator {
         case settings(from: UIViewController)
         case support(from: UIViewController)
         case metadataEdit(metadata: Metadata, source: DetailInfoViewController)
-        case locationMap(location: CLLocation)
+        case locationMap(location: CLLocation, source: UIViewController)
         case batchEdit(assets: [PHAsset], source: UIViewController)
         case batchClear(assets: [PHAsset], source: UIViewController)
     }
@@ -68,15 +68,22 @@ final class PhotoFlowCoordinator: NSObject, Coordinator {
     func start() {
         navigate(to: .albumList)
 
-        // On iPad, default to All Photos grid in the secondary column on startup.
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            let fetchResult = container.photoLibraryService.fetchAllPhotos()
-            navigate(to: .photoGrid(
-                fetchResult: fetchResult,
-                collection: nil,
-                title: String(localized: .viewAllPhotos)
-            ))
+        if splitViewController.traitCollection.horizontalSizeClass == .regular {
+            showDefaultPhotosIfNeeded()
         }
+    }
+
+    /// Populate an empty secondary column when a compact window expands.
+    func showDefaultPhotosIfNeeded() {
+        guard splitViewController.viewController(for: .secondary) == nil else { return }
+        let status = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+        guard status == .authorized || status == .limited else { return }
+        let fetchResult = container.photoLibraryService.fetchAllPhotos()
+        navigate(to: .photoGrid(
+            fetchResult: fetchResult,
+            collection: nil,
+            title: String(localized: .viewAllPhotos)
+        ))
     }
 
     /// The single entry point for all navigation within this flow.
@@ -94,8 +101,8 @@ final class PhotoFlowCoordinator: NSObject, Coordinator {
             showSupport(from: source)
         case let .metadataEdit(metadata, source):
             Task { await metadataEditFlow.startEditFlow(for: metadata, from: source) }
-        case let .locationMap(location):
-            openLocationMap(for: location)
+        case let .locationMap(location, source):
+            openLocationMap(for: location, from: source)
         case let .batchEdit(assets, source):
             Task { await batchEditFlow.startBatchEditFlow(assets: assets, from: source) }
         case let .batchClear(assets, source):
@@ -114,6 +121,10 @@ final class PhotoFlowCoordinator: NSObject, Coordinator {
         vc.onRequestSettings = { [weak self, weak vc] in
             guard let vc else { return }
             self?.navigate(to: .settings(from: vc))
+        }
+        vc.onAuthorized = { [weak self] in
+            guard let self, splitViewController.traitCollection.horizontalSizeClass == .regular else { return }
+            showDefaultPhotosIfNeeded()
         }
         navigationController.viewControllers = [vc]
     }
@@ -154,12 +165,13 @@ final class PhotoFlowCoordinator: NSObject, Coordinator {
             guard let self, let vc else { return }
             navigate(to: .metadataEdit(metadata: metadata, source: vc))
         }
-        vc.onRequestLocationMap = { [weak self] location in
-            self?.navigate(to: .locationMap(location: location))
+        vc.onRequestLocationMap = { [weak self, weak vc] location in
+            guard let self, let vc else { return }
+            navigate(to: .locationMap(location: location, source: vc))
         }
         vc.requestSaveMode = { [weak self] presenter in
             guard let self else { return nil }
-            let host = presenter ?? self.navigationController
+            let host = presenter ?? splitViewController
             return await saveModePicker.pick(on: host)
         }
 
@@ -174,7 +186,7 @@ final class PhotoFlowCoordinator: NSObject, Coordinator {
         let vc = SettingsViewController(viewModel: viewModel)
         viewModel.onNavigateToSupport = { [weak self, weak vc] in
             guard let self, let vc else { return }
-            self.navigate(to: .support(from: vc))
+            navigate(to: .support(from: vc))
         }
         let wrapper = UINavigationController(rootViewController: vc)
         source.present(wrapper, animated: true)
@@ -192,7 +204,7 @@ final class PhotoFlowCoordinator: NSObject, Coordinator {
         }
     }
 
-    private func openLocationMap(for location: CLLocation) {
+    private func openLocationMap(for location: CLLocation, from source: UIViewController) {
         let mapVC = UIViewController()
         mapVC.title = String(localized: .location)
         let fullMapView = MKMapView()
@@ -216,12 +228,11 @@ final class PhotoFlowCoordinator: NSObject, Coordinator {
 
         let nav = UINavigationController(rootViewController: mapVC)
         mapVC.navigationItem.rightBarButtonItem = UIBarButtonItem(
-            barButtonSystemItem: .done, target: self, action: #selector(dismissMap)
+            systemItem: .done,
+            primaryAction: UIAction { [weak nav] _ in
+                nav?.dismiss(animated: true)
+            }
         )
-        navigationController.present(nav, animated: true)
-    }
-
-    @objc private func dismissMap() {
-        navigationController.dismiss(animated: true)
+        source.present(nav, animated: true)
     }
 }

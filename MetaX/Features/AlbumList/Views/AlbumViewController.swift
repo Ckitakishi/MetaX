@@ -20,6 +20,7 @@ class AlbumViewController: UITableViewController, ViewModelObserving {
 
     var onSelectAlbum: ((PHFetchResult<PHAsset>, PHAssetCollection?, String) -> Void)?
     var onRequestSettings: (() -> Void)?
+    var onAuthorized: (() -> Void)?
 
     // MARK: - Properties
 
@@ -102,6 +103,7 @@ class AlbumViewController: UITableViewController, ViewModelObserving {
         tableView.separatorStyle = .none
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 120
+        tableView.estimatedSectionHeaderHeight = Theme.Layout.sectionHeaderHeight
         tableView.sectionHeaderTopPadding = 0
         tableView.prefetchDataSource = self
         tableView.showsVerticalScrollIndicator = false
@@ -148,8 +150,13 @@ class AlbumViewController: UITableViewController, ViewModelObserving {
     // MARK: - Bindings
 
     private func setupBindings() {
-        observe(viewModel: viewModel, property: { $0.isAuthorized }) { [weak self] in
-            $0 ? self?.removeLockView() : self?.showLockView()
+        observe(viewModel: viewModel, property: { $0.isAuthorized }) { [weak self] isAuthorized in
+            guard let self else { return }
+            if isAuthorized {
+                removeLockView()
+            } else {
+                showLockView()
+            }
         }
 
         observe(viewModel: viewModel, property: { $0.isSearchAvailable }) { [weak self] isAvailable in
@@ -171,6 +178,7 @@ class AlbumViewController: UITableViewController, ViewModelObserving {
     private func handleInitialLoad() {
         tableView.reloadData()
         tableView.layoutIfNeeded()
+        onAuthorized?()
 
         isInitialDataLoaded = true
         checkSplashDismissal()
@@ -209,20 +217,31 @@ class AlbumViewController: UITableViewController, ViewModelObserving {
         static let lockViewTag = 9001
     }
 
+    private var lockViewHost: UIView? {
+        splitViewController?.view ?? navigationController?.view
+    }
+
     private func showLockView() {
-        guard let topView = navigationController?.view,
+        guard let topView = lockViewHost,
               topView.viewWithTag(Constants.lockViewTag) == nil else { return }
         let lockView = AuthLockView()
         lockView.tag = Constants.lockViewTag
-        lockView.frame = topView.frame
+        lockView.translatesAutoresizingMaskIntoConstraints = false
         lockView.delegate = self
         lockView.title = String(localized: .alertPhotoAccess)
         lockView.detail = String(localized: .alertPhotoAccessDesc)
         lockView.buttonTitle = String(localized: .alertPhotoAuth)
         topView.addSubview(lockView)
+        NSLayoutConstraint.activate([
+            lockView.topAnchor.constraint(equalTo: topView.topAnchor),
+            lockView.leadingAnchor.constraint(equalTo: topView.leadingAnchor),
+            lockView.trailingAnchor.constraint(equalTo: topView.trailingAnchor),
+            lockView.bottomAnchor.constraint(equalTo: topView.bottomAnchor),
+        ])
     }
 
     private func removeLockView() {
+        lockViewHost?.viewWithTag(Constants.lockViewTag)?.removeFromSuperview()
         navigationController?.view.viewWithTag(Constants.lockViewTag)?.removeFromSuperview()
     }
 }
@@ -333,7 +352,7 @@ extension AlbumViewController {
         if viewModel.numberOfRows(in: albumSection) == 0 {
             return CGFloat.leastNonzeroMagnitude
         }
-        return Theme.Layout.sectionHeaderHeight
+        return UITableView.automaticDimension
     }
 
     override func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {

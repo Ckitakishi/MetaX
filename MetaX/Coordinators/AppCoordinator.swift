@@ -52,7 +52,7 @@ final class AppCoordinator: NSObject, Coordinator {
             message: String(localized: .supportMessage),
             confirmTitle: String(localized: .supportAction),
             cancelTitle: String(localized: .supportMaybeLater),
-            on: navigationController
+            on: splitViewController
         )
         if confirmed { showSupport() }
     }
@@ -61,11 +61,15 @@ final class AppCoordinator: NSObject, Coordinator {
         let viewModel = SupportViewModel(storeService: container.storeService)
         let viewController = SupportViewController(viewModel: viewModel)
         let nav = UINavigationController(rootViewController: viewController)
-        navigationController.present(nav, animated: true)
+        splitViewController.present(nav, animated: true)
     }
 
     var albumViewController: AlbumViewController? {
         navigationController.viewControllers.first as? AlbumViewController
+    }
+
+    private var photoFlowCoordinator: PhotoFlowCoordinator? {
+        childCoordinators.compactMap { $0 as? PhotoFlowCoordinator }.first
     }
 
     // MARK: - Private Methods
@@ -84,10 +88,15 @@ extension AppCoordinator: UISplitViewControllerDelegate {
 
     func splitViewController(
         _ splitViewController: UISplitViewController,
-        collapseSecondary secondaryViewController: UIViewController,
-        onto primaryViewController: UIViewController
-    ) -> Bool {
-        // Always collapse onto primary on initial launch for compact devices.
-        true
+        topColumnForCollapsingToProposedTopColumn proposedTopColumn: UISplitViewController.Column
+    ) -> UISplitViewController.Column {
+        if albumViewController?.navigationItem.searchController?.isActive == true {
+            return .primary
+        }
+        return proposedTopColumn
+    }
+
+    func splitViewControllerDidExpand(_ splitViewController: UISplitViewController) {
+        photoFlowCoordinator?.showDefaultPhotosIfNeeded()
     }
 }
