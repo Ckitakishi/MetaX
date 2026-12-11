@@ -1,0 +1,481 @@
+{
+  "organization": "Yuhan Chen",
+  "default-configuration": "Release",
+  "configurations": [
+    "Debug",
+    "Release",
+  ],
+  "localizations": {
+    "development": "en",
+    "supported": [
+      "Base",
+      "ja",
+      "zh-Hans",
+    ],
+  },
+  "files": [
+    {
+      "kind": "group",
+      "path": "MetaX",
+      "children": [
+        {
+          "kind": "group",
+          "path": "Coordinators",
+          "children": [
+            { "path": "BatchEditFlowController.swift", "target-membership": [ "MetaX/compile-sources" ] },
+            { "path": "MetadataEditFlowController.swift", "target-membership": [ "MetaX/compile-sources" ] },
+            { "path": "SaveModePicker.swift", "target-membership": [ "MetaX/compile-sources" ] },
+            { "path": "LocationSearchPresenter.swift", "target-membership": [ "MetaX/compile-sources" ] },
+            { "path": "AppCoordinator.swift", "target-membership": [ "MetaX/compile-sources" ] },
+            { "path": "Coordinator.swift", "target-membership": [ "MetaX/compile-sources" ] },
+            { "path": "PhotoFlowCoordinator.swift", "target-membership": [ "MetaX/compile-sources" ] },
+          ],
+        }, {
+          "kind": "group",
+          "path": "Extensions",
+          "children": [
+            {
+              "kind": "group",
+              "path": "UIKit",
+              "children": [
+                { "path": "UITableView+Reusable.swift", "target-membership": [ "MetaX/compile-sources" ] },
+              ],
+            }, {
+              "kind": "group",
+              "path": "Photos",
+              "children": [
+                { "path": "PHAssetExtension.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                { "path": "PHAssetCollectionExtension.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                { "path": "PHImageRequestOptionsExtension.swift", "target-membership": [ "MetaX/compile-sources" ] },
+              ],
+            },
+            { "path": "DateFormatterExtension.swift", "target-membership": [ "MetaX/compile-sources" ] },
+            { "path": "StringExtension.swift", "target-membership": [ "MetaX/compile-sources" ] },
+            { "path": "UIViewExtension.swift", "target-membership": [ "MetaX/compile-sources" ] },
+          ],
+        }, {
+          "kind": "group",
+          "path": "Features",
+          "children": [
+            {
+              "kind": "group",
+              "path": "AlbumList",
+              "children": [
+                {
+                  "kind": "group",
+                  "path": "ViewModels",
+                  "children": [
+                    { "path": "AlbumViewModel.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Views",
+                  "children": [
+                    { "path": "AlbumHeroTableViewCell.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                    { "path": "AlbumStandardTableViewCell.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                    { "path": "AlbumViewController.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                  ],
+                },
+              ],
+            }, {
+              "kind": "group",
+              "path": "LocationSearch",
+              "children": [
+                {
+                  "kind": "group",
+                  "path": "Models",
+                  "children": [
+                    { "path": "LocationModel.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "ViewModels",
+                  "children": [
+                    { "path": "LocationSearchViewModel.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Views",
+                  "children": [
+                    { "path": "LocationCardField.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                    { "path": "LocationSearchViewController.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                    { "path": "LocationTableViewCell.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                  ],
+                },
+              ],
+            }, {
+              "kind": "group",
+              "path": "MetadataEditor",
+              "children": [
+                {
+                  "kind": "group",
+                  "path": "Models",
+                  "children": [
+                    { "path": "MetadataFieldValidator.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                    { "path": "MetadataEditorModels.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                    { "path": "DetailCellModel.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                    { "path": "Metadata.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                    { "path": "MetadataPlus.plist", "target-membership": [ "MetaX/resources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "ViewModels",
+                  "children": [
+                    { "path": "SaveOptionsViewModel.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                    { "path": "DetailInfoViewModel.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                    { "path": "MetadataEditViewModel.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Views",
+                  "children": [
+                    { "path": "DetailInfoViewController.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                    { "path": "DetailLocationCell.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                    { "path": "DetailSectionHeaderView.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                    { "path": "DetailTableViewCell.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                    { "path": "MetadataEditViewController.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                    { "path": "MetadataFormViewController.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                    { "path": "SaveOptionsViewController.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                  ],
+                },
+              ],
+            }, {
+              "kind": "group",
+              "path": "PhotoGrid",
+              "children": [
+                {
+                  "kind": "group",
+                  "path": "ViewModels",
+                  "children": [
+                    { "path": "PhotoGridViewModel.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Views",
+                  "children": [
+                    { "path": "PhotoCollectionViewCell.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                    { "path": "PhotoGridViewController.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                  ],
+                },
+              ],
+            }, {
+              "kind": "group",
+              "path": "Settings",
+              "children": [
+                {
+                  "kind": "group",
+                  "path": "ViewModels",
+                  "children": [
+                    { "path": "SupportViewModel.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                    { "path": "SettingsViewModel.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Views",
+                  "children": [
+                    { "path": "SupportViewController.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                    { "path": "SettingsTableViewCell.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                    { "path": "SettingsViewController.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                  ],
+                },
+              ],
+            }, {
+              "kind": "group",
+              "path": "BatchEdit",
+              "children": [
+                {
+                  "kind": "group",
+                  "path": "ViewModels",
+                  "children": [
+                    { "path": "BatchEditViewModel.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                    { "path": "BatchMetadataEditViewModel.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Views",
+                  "children": [
+                    { "path": "BatchChangeSummaryViewController.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                    { "path": "BatchMetadataEditViewController.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                    { "path": "BatchProgressViewController.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                  ],
+                },
+              ],
+            },
+          ],
+        }, {
+          "kind": "group",
+          "path": "Infrastructure",
+          "children": [
+            { "path": "OnceGuard.swift", "target-membership": [ "MetaX/compile-sources" ] },
+            { "path": "AppConstants.swift", "target-membership": [ "MetaX/compile-sources" ] },
+            { "path": "DependencyContainer.swift", "target-membership": [ "MetaX/compile-sources" ] },
+            { "path": "MetaXError.swift", "target-membership": [ "MetaX/compile-sources" ] },
+            { "path": "Theme.swift", "target-membership": [ "MetaX/compile-sources" ] },
+            { "path": "ViewModelObserving.swift", "target-membership": [ "MetaX/compile-sources" ] },
+          ],
+        }, {
+          "kind": "group",
+          "path": "Services",
+          "children": [
+            {
+              "kind": "group",
+              "path": "Location",
+              "children": [
+                { "path": "LocationHistoryService.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                { "path": "LocationHistoryServiceProtocol.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                { "path": "LocationSearchService.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                { "path": "LocationSearchServiceProtocol.swift", "target-membership": [ "MetaX/compile-sources" ] },
+              ],
+            }, {
+              "kind": "group",
+              "path": "Metadata",
+              "children": [
+                { "path": "ImageSaveService.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                { "path": "MetadataService.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                { "path": "MetadataServiceProtocol.swift", "target-membership": [ "MetaX/compile-sources" ] },
+              ],
+            }, {
+              "kind": "group",
+              "path": "PhotoLibrary",
+              "children": [
+                { "path": "PhotoLibraryService.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                { "path": "PhotoLibraryServiceProtocol.swift", "target-membership": [ "MetaX/compile-sources" ] },
+              ],
+            }, {
+              "kind": "group",
+              "path": "Settings",
+              "children": [
+                { "path": "SettingsService.swift", "target-membership": [ "MetaX/compile-sources" ] },
+              ],
+            }, {
+              "kind": "group",
+              "path": "Store",
+              "children": [
+                { "path": "StoreService.swift", "target-membership": [ "MetaX/compile-sources" ] },
+                { "path": "TippingManager.swift", "target-membership": [ "MetaX/compile-sources" ] },
+              ],
+            },
+          ],
+        }, {
+          "kind": "group",
+          "path": "UIComponents",
+          "children": [
+            { "path": "NeoBrutalistPressable.swift", "target-membership": [ "MetaX/compile-sources" ] },
+            { "path": "Alert.swift", "target-membership": [ "MetaX/compile-sources" ] },
+            { "path": "AuthLockView.swift", "target-membership": [ "MetaX/compile-sources" ] },
+            { "path": "FormPickerField.swift", "target-membership": [ "MetaX/compile-sources" ] },
+            { "path": "FormTextField.swift", "target-membership": [ "MetaX/compile-sources" ] },
+            { "path": "FieldInteractionProtocols.swift", "target-membership": [ "MetaX/compile-sources" ] },
+            { "path": "DateCardField.swift", "target-membership": [ "MetaX/compile-sources" ] },
+            { "path": "ToggleHeaderView.swift", "target-membership": [ "MetaX/compile-sources" ] },
+            { "path": "HUD.swift", "target-membership": [ "MetaX/compile-sources" ] },
+            { "path": "NeoBrutalistContainerView.swift", "target-membership": [ "MetaX/compile-sources" ] },
+            { "path": "SplashView.swift", "target-membership": [ "MetaX/compile-sources" ] },
+          ],
+        }, {
+          "kind": "group",
+          "path": "Util",
+          "children": [
+            { "path": "Collection+Safe.swift", "target-membership": [ "MetaX/compile-sources" ] },
+            { "path": "KeyboardObserver.swift", "target-membership": [ "MetaX/compile-sources" ] },
+            { "path": "ZoomTransition.swift", "target-membership": [ "MetaX/compile-sources" ] },
+            { "path": "Rational.swift", "target-membership": [ "MetaX/compile-sources" ] },
+          ],
+        },
+        { "path": "SceneDelegate.swift", "target-membership": [ "MetaX/compile-sources" ] },
+        { "path": "AppDelegate.swift", "encoding": "utf8", "target-membership": [ "MetaX/compile-sources" ] },
+        { "path": "Localizable.xcstrings", "target-membership": [ "MetaX/resources" ] },
+        { "path": "Assets.xcassets", "target-membership": [ "MetaX/resources" ] },
+        { "path": "AppIcon.icon", "target-membership": [ "MetaX/resources" ] },
+        { "path": "Info.plist" },
+        { "path": "InfoPlist.xcstrings", "target-membership": [ "MetaX/resources" ] },
+        { "path": "<PROJECT>/MetaX/LaunchScreen.storyboard", "target-membership": [ "MetaX/resources" ] },
+        { "path": "ExifEnumMappings.json", "target-membership": [ "MetaX/resources" ] },
+        { "path": "MetaXDebug.storekit", "target-membership": [ "MetaX/resources" ] },
+      ],
+    }, {
+      "kind": "group",
+      "path": "MetaXTests",
+      "children": [
+        {
+          "kind": "group",
+          "path": "Resources",
+          "children": [
+            { "path": "sample.dng", "target-membership": [ "MetaXTests/resources" ] },
+            { "path": "sample.heic", "target-membership": [ "MetaXTests/resources" ] },
+            { "path": "sample.jpg", "target-membership": [ "MetaXTests/resources" ] },
+            { "path": "sample.png", "target-membership": [ "MetaXTests/resources" ] },
+          ],
+        },
+        { "path": "BatchEditTests.swift", "target-membership": [ "MetaXTests/compile-sources" ] },
+        { "path": "LocationSearchViewModelTests.swift", "target-membership": [ "MetaXTests/compile-sources" ] },
+        { "path": "ImageSaveServiceTests.swift", "target-membership": [ "MetaXTests/compile-sources" ] },
+        { "path": "MetadataLogicTests.swift", "target-membership": [ "MetaXTests/compile-sources" ] },
+        { "path": "MetadataEditTests.swift", "target-membership": [ "MetaXTests/compile-sources" ] },
+        { "path": "DetailInfoViewModelTests.swift", "target-membership": [ "MetaXTests/compile-sources" ] },
+        { "path": "SaveOptionsViewModelTests.swift", "target-membership": [ "MetaXTests/compile-sources" ] },
+        { "path": "PhotoGridViewModelTests.swift", "target-membership": [ "MetaXTests/compile-sources" ] },
+        { "path": "ViewLayoutTests.swift", "target-membership": [ "MetaXTests/compile-sources" ] },
+        { "path": "Info.plist" },
+      ],
+    }, {
+      "kind": "group",
+      "name": "Products",
+      "children": [
+        { "path": "<PRODUCTS>/MetaX.app", "id": "11E84DF1208CD56A003A8F88", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/MetaXTests.xctest", "id": "11E84E05208CD56C003A8F88", "type": "wrapper.cfbundle", "index": false },
+      ],
+    },
+    { "kind": "group", "name": "Frameworks" },
+  ],
+  "targets": [
+    {
+      "name": "MetaX",
+      "id": "11E84DF0208CD56A003A8F88",
+      "product": "Products/MetaX.app",
+      "product-type": "application",
+      "last-swift-migration": "9.3",
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "build-settings": {
+        "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
+        "CLANG_ENABLE_MODULES": "YES",
+        "CODE_SIGN_IDENTITY": "iPhone Developer",
+        "CODE_SIGN_STYLE": "Automatic",
+        "CURRENT_PROJECT_VERSION": "1",
+        "DEBUG_INFORMATION_FORMAT[config=Debug]": "dwarf-with-dsym",
+        "DEVELOPMENT_TEAM": "285BYEPY9U",
+        "FRAMEWORK_SEARCH_PATHS": [
+          "$(inherited)",
+          "$(PROJECT_DIR)",
+        ],
+        "INFOPLIST_FILE": "MetaX/Info.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "MetaX",
+        "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.photography",
+        "IPHONEOS_DEPLOYMENT_TARGET": "17.6",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/Frameworks",
+        ],
+        "MARKETING_VERSION": "2.2.0",
+        "PRODUCT_BUNDLE_IDENTIFIER": "ckitakishi.com.MetaX",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "PROVISIONING_PROFILE": "",
+        "PROVISIONING_PROFILE_SPECIFIER": "",
+        "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator",
+        "SUPPORTS_MACCATALYST": "NO",
+        "SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD": "NO",
+        "SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD": "NO",
+        "SWIFT_OBJC_BRIDGING_HEADER": "",
+        "SWIFT_OPTIMIZATION_LEVEL[config=Debug]": "-Onone",
+        "SWIFT_VERSION": "6.0",
+        "TARGETED_DEVICE_FAMILY": "1,2",
+      },
+    }, {
+      "name": "MetaXTests",
+      "id": "11E84E04208CD56C003A8F88",
+      "product": "Products/MetaXTests.xctest",
+      "product-type": "bundle.unit-test",
+      "test-host-target": "MetaX",
+      "dependencies": [
+        "MetaX",
+      ],
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "build-settings": {
+        "BUNDLE_LOADER": "$(TEST_HOST)",
+        "CODE_SIGN_STYLE": "Automatic",
+        "INFOPLIST_FILE": "MetaXTests/Info.plist",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/Frameworks",
+          "@loader_path/Frameworks",
+        ],
+        "PRODUCT_BUNDLE_IDENTIFIER": "ckitakishi.com.MetaXTests",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SWIFT_VERSION": "5.0",
+        "TARGETED_DEVICE_FAMILY": "1,2",
+        "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/MetaX.app/MetaX",
+      },
+    },
+  ],
+  "build-settings": {
+    "ALWAYS_SEARCH_USER_PATHS": "NO",
+    "ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS": "YES",
+    "CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED": "YES",
+    "CLANG_ANALYZER_NONNULL": "YES",
+    "CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION": "YES_AGGRESSIVE",
+    "CLANG_CXX_LANGUAGE_STANDARD": "gnu++14",
+    "CLANG_CXX_LIBRARY": "libc++",
+    "CLANG_ENABLE_MODULES": "YES",
+    "CLANG_ENABLE_OBJC_ARC": "YES",
+    "CLANG_ENABLE_OBJC_WEAK": "YES",
+    "CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING": "YES",
+    "CLANG_WARN_BOOL_CONVERSION": "YES",
+    "CLANG_WARN_COMMA": "YES",
+    "CLANG_WARN_CONSTANT_CONVERSION": "YES",
+    "CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS": "YES",
+    "CLANG_WARN_DIRECT_OBJC_ISA_USAGE": "YES_ERROR",
+    "CLANG_WARN_DOCUMENTATION_COMMENTS": "YES",
+    "CLANG_WARN_EMPTY_BODY": "YES",
+    "CLANG_WARN_ENUM_CONVERSION": "YES",
+    "CLANG_WARN_INFINITE_RECURSION": "YES",
+    "CLANG_WARN_INT_CONVERSION": "YES",
+    "CLANG_WARN_NON_LITERAL_NULL_CONVERSION": "YES",
+    "CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF": "YES",
+    "CLANG_WARN_OBJC_LITERAL_CONVERSION": "YES",
+    "CLANG_WARN_OBJC_ROOT_CLASS": "YES_ERROR",
+    "CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER": "YES",
+    "CLANG_WARN_RANGE_LOOP_ANALYSIS": "YES",
+    "CLANG_WARN_STRICT_PROTOTYPES": "YES",
+    "CLANG_WARN_SUSPICIOUS_MOVE": "YES",
+    "CLANG_WARN_UNGUARDED_AVAILABILITY": "YES_AGGRESSIVE",
+    "CLANG_WARN_UNREACHABLE_CODE": "YES",
+    "CLANG_WARN__DUPLICATE_METHOD_MATCH": "YES",
+    "CODE_SIGN_IDENTITY": "iPhone Developer",
+    "COPY_PHASE_STRIP": "NO",
+    "DEBUG_INFORMATION_FORMAT[config=Debug]": "dwarf",
+    "DEBUG_INFORMATION_FORMAT[config=Release]": "dwarf-with-dsym",
+    "ENABLE_NS_ASSERTIONS[config=Release]": "NO",
+    "ENABLE_STRICT_OBJC_MSGSEND": "YES",
+    "ENABLE_TESTABILITY[config=Debug]": "YES",
+    "ENABLE_USER_SCRIPT_SANDBOXING": "YES",
+    "GCC_C_LANGUAGE_STANDARD": "gnu11",
+    "GCC_DYNAMIC_NO_PIC[config=Debug]": "NO",
+    "GCC_NO_COMMON_BLOCKS": "YES",
+    "GCC_OPTIMIZATION_LEVEL[config=Debug]": "0",
+    "GCC_PREPROCESSOR_DEFINITIONS[config=Debug]": [
+      "DEBUG=1",
+      "$(inherited)",
+    ],
+    "GCC_WARN_64_TO_32_BIT_CONVERSION": "YES",
+    "GCC_WARN_ABOUT_RETURN_TYPE": "YES_ERROR",
+    "GCC_WARN_UNDECLARED_SELECTOR": "YES",
+    "GCC_WARN_UNINITIALIZED_AUTOS": "YES_AGGRESSIVE",
+    "GCC_WARN_UNUSED_FUNCTION": "YES",
+    "GCC_WARN_UNUSED_VARIABLE": "YES",
+    "IPHONEOS_DEPLOYMENT_TARGET": "17.6",
+    "LOCALIZATION_PREFERS_STRING_CATALOGS": "YES",
+    "LOCALIZED_STRING_SWIFT_SYMBOLS_GENERATION": "YES",
+    "MTL_ENABLE_DEBUG_INFO[config=Debug]": "YES",
+    "MTL_ENABLE_DEBUG_INFO[config=Release]": "NO",
+    "ONLY_ACTIVE_ARCH[config=Debug]": "YES",
+    "SDKROOT": "iphoneos",
+    "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
+    "SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Debug]": "DEBUG",
+    "SWIFT_COMPILATION_MODE[config=Release]": "wholemodule",
+    "SWIFT_EMIT_LOC_STRINGS": "YES",
+    "SWIFT_OPTIMIZATION_LEVEL[config=Debug]": "-Onone",
+    "SWIFT_OPTIMIZATION_LEVEL[config=Release]": "-O",
+    "SWIFT_VERSION": "6.0",
+    "VALIDATE_PRODUCT[config=Release]": "YES",
+  },
+  "last-upgrade": "26.3",
+  "last-swift-update": "9.3",
+}
