@@ -128,18 +128,18 @@ class LocationSearchViewController: UIViewController, ViewModelObserving, UIText
             searchBarContainer.heightAnchor.constraint(equalToConstant: 64),
 
             searchTextField.topAnchor.constraint(equalTo: searchBarContainer.topAnchor, constant: 10),
-            searchTextField.leadingAnchor.constraint(equalTo: searchBarContainer.leadingAnchor, constant: 16),
-            searchTextField.trailingAnchor.constraint(equalTo: searchBarContainer.trailingAnchor, constant: -16),
+            searchTextField.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 16),
+            searchTextField.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16),
             searchTextField.bottomAnchor.constraint(equalTo: searchBarContainer.bottomAnchor, constant: -10),
 
             tableView.topAnchor.constraint(equalTo: searchBarContainer.bottomAnchor),
-            tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            tableView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            tableView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
+            tableView.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
 
-            emptyStateLabel.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: -20),
-            emptyStateLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 40),
-            emptyStateLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -40),
+            emptyStateLabel.centerYAnchor.constraint(equalTo: tableView.centerYAnchor),
+            emptyStateLabel.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 40),
+            emptyStateLabel.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -40),
         ])
 
         // Auto-focus search bar
@@ -195,15 +195,15 @@ class LocationSearchViewController: UIViewController, ViewModelObserving, UIText
 extension LocationSearchViewController: UITableViewDataSource {
 
     func numberOfSections(in tableView: UITableView) -> Int {
-        return viewModel.sections.count
+        viewModel.sections.count
     }
 
     func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        return viewModel.sections[section].title
+        viewModel.sections[section].title
     }
 
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return viewModel.sections[section].rows.count
+        viewModel.sections[section].rows.count
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -254,7 +254,7 @@ extension LocationSearchViewController: UITableViewDelegate {
             HUD.dismiss()
             view.isUserInteractionEnabled = true
 
-            if let model = model {
+            if let model {
                 dismiss(animated: true) {
                     self.onSelect?(model)
                 }

@@ -99,7 +99,7 @@ final class MetadataEditViewController: MetadataFormViewController {
         }
         observe(viewModel: viewModel, property: { $0.locationAddress }) { [weak self] addr in
             guard let self, let loc = viewModel.fields.location else { return }
-            (self.fieldViews[.location] as? LocationCardField)?.setLocation(loc, title: addr)
+            (fieldViews[.location] as? LocationCardField)?.setLocation(loc, title: addr)
         }
 
         observe(viewModel: viewModel, property: { $0.fields.make }) { tf(.make)?.text = $0 }
@@ -136,7 +136,7 @@ final class MetadataEditViewController: MetadataFormViewController {
 
         // Save button enabled state
         observe(viewModel: viewModel, property: { $0.isModified }) { [weak self] in
-            self?.navigationItem.rightBarButtonItem?.isEnabled = $0
+            self?.saveButton.isEnabled = $0
         }
 
         // User action handling

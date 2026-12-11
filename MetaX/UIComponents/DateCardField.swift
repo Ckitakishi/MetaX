@@ -31,6 +31,7 @@ final class DateCardField: UIView, FieldToggleable {
         let picker = UIDatePicker()
         picker.datePickerMode = .dateAndTime
         picker.preferredDatePickerStyle = .compact
+        picker.contentHorizontalAlignment = .leading
         picker.maximumDate = Date()
         picker.translatesAutoresizingMaskIntoConstraints = false
         return picker
@@ -67,6 +68,7 @@ final class DateCardField: UIView, FieldToggleable {
 
             datePicker.topAnchor.constraint(equalTo: headerAnchor.bottomAnchor, constant: 8),
             datePicker.leadingAnchor.constraint(equalTo: leadingAnchor),
+            datePicker.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor),
             datePicker.bottomAnchor.constraint(equalTo: bottomAnchor),
         ])
 

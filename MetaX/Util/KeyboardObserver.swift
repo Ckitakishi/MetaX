@@ -51,19 +51,25 @@ final class KeyboardObserver {
     // MARK: - Private Methods
 
     private func handleKeyboard(notification: Notification) {
-        guard let scrollView, let userInfo = notification.userInfo else { return }
+        guard let scrollView, let window = scrollView.window,
+              let userInfo = notification.userInfo,
+              let keyboardFrame = (userInfo[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue
+        else { return }
 
-        let keyboardFrame = (userInfo[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue ?? .zero
-        let windowHeight = scrollView.window?.bounds.height ?? UIScreen.main.bounds.height
-        let isShowing = keyboardFrame.minY < windowHeight
+        let screen = notification.object as? UIScreen ?? window.screen
+        guard screen === window.screen else { return }
 
-        let bottomInset: CGFloat
-        if isShowing {
-            let superview = scrollView.superview ?? scrollView
-            let kbFrameInSuperview = superview.convert(keyboardFrame, from: nil)
-            bottomInset = max(0, scrollView.frame.maxY - kbFrameInSuperview.minY)
+        // Keyboard frames are in screen coordinates; sheets and split windows may be offset.
+        let keyboardFrameInWindow = window.convert(keyboardFrame, from: screen.coordinateSpace)
+        let scrollFrameInWindow = scrollView.convert(scrollView.bounds, to: window)
+        let isShowing = scrollFrameInWindow.intersects(keyboardFrameInWindow)
+
+        let safeBottom: CGFloat = scrollView.contentInsetAdjustmentBehavior == .never ? 0 : scrollView.safeAreaInsets
+            .bottom
+        let bottomInset: CGFloat = if isShowing {
+            max(0, scrollFrameInWindow.maxY - keyboardFrameInWindow.minY - safeBottom)
         } else {
-            bottomInset = 0
+            0
         }
 
         let duration = (userInfo[UIResponder.keyboardAnimationDurationUserInfoKey] as? NSNumber)?.doubleValue ?? 0.25
@@ -73,9 +79,9 @@ final class KeyboardObserver {
         var targetOffset = scrollView.contentOffset
         if isShowing, let firstResponder = scrollView.findFirstResponder() {
             let fieldBottomInWindow = firstResponder.convert(
-                CGPoint(x: 0, y: firstResponder.bounds.maxY), to: nil
+                CGPoint(x: 0, y: firstResponder.bounds.maxY), to: window
             ).y
-            let desiredBottomInWindow = keyboardFrame.minY - 16
+            let desiredBottomInWindow = keyboardFrameInWindow.minY - 16
             let delta = fieldBottomInWindow - desiredBottomInWindow
             if delta > 0 {
                 targetOffset.y += delta

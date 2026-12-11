@@ -64,7 +64,8 @@ final class LocationCardField: UIView, FieldToggleable, LocationFieldInteractabl
         return v
     }()
 
-    private var buttonHeightConstraint: NSLayoutConstraint?
+    private var mapHeightConstraint: NSLayoutConstraint?
+    private var dividerHeightConstraint: NSLayoutConstraint?
 
     init(label: String, showsToggle: Bool = false) {
         self.showsToggle = showsToggle
@@ -89,12 +90,20 @@ final class LocationCardField: UIView, FieldToggleable, LocationFieldInteractabl
         addSubview(button)
         button.addTarget(self, action: #selector(handleTap), for: .touchUpInside)
 
-        button.addSubview(contentLabel)
+        midDivider.isUserInteractionEnabled = false
+
+        let textContainer = UIView()
+        textContainer.isUserInteractionEnabled = false
+        textContainer.translatesAutoresizingMaskIntoConstraints = false
+        button.addSubview(textContainer)
+        textContainer.addSubview(contentLabel)
         button.addSubview(midDivider)
         button.addSubview(mapView)
 
-        buttonHeightConstraint = button.heightAnchor.constraint(equalToConstant: 50)
-        buttonHeightConstraint?.isActive = true
+        let mapHeight = mapView.heightAnchor.constraint(equalToConstant: 0)
+        let dividerHeight = midDivider.heightAnchor.constraint(equalToConstant: 0)
+        mapHeightConstraint = mapHeight
+        dividerHeightConstraint = dividerHeight
 
         NSLayoutConstraint.activate([
             headerAnchor.topAnchor.constraint(equalTo: topAnchor),
@@ -106,20 +115,26 @@ final class LocationCardField: UIView, FieldToggleable, LocationFieldInteractabl
             button.trailingAnchor.constraint(equalTo: trailingAnchor),
             button.bottomAnchor.constraint(equalTo: bottomAnchor),
 
-            contentLabel.leadingAnchor.constraint(equalTo: button.leadingAnchor, constant: 12),
-            contentLabel.trailingAnchor.constraint(equalTo: button.trailingAnchor, constant: -12),
-            contentLabel.centerYAnchor.constraint(equalTo: button.topAnchor, constant: 25),
+            textContainer.topAnchor.constraint(equalTo: button.topAnchor),
+            textContainer.leadingAnchor.constraint(equalTo: button.leadingAnchor),
+            textContainer.trailingAnchor.constraint(equalTo: button.trailingAnchor),
+            textContainer.heightAnchor.constraint(greaterThanOrEqualToConstant: 50),
+            contentLabel.leadingAnchor.constraint(equalTo: textContainer.leadingAnchor, constant: 12),
+            contentLabel.trailingAnchor.constraint(equalTo: textContainer.trailingAnchor, constant: -12),
+            contentLabel.centerYAnchor.constraint(equalTo: textContainer.centerYAnchor),
+            contentLabel.topAnchor.constraint(greaterThanOrEqualTo: textContainer.topAnchor, constant: 12),
+            contentLabel.bottomAnchor.constraint(lessThanOrEqualTo: textContainer.bottomAnchor, constant: -12),
 
-            midDivider.topAnchor.constraint(equalTo: button.topAnchor, constant: 50),
+            midDivider.topAnchor.constraint(equalTo: textContainer.bottomAnchor),
             midDivider.leadingAnchor.constraint(equalTo: button.leadingAnchor),
             midDivider.trailingAnchor.constraint(equalTo: button.trailingAnchor),
-            midDivider.heightAnchor.constraint(equalToConstant: 1.0),
+            dividerHeight,
 
             mapView.topAnchor.constraint(equalTo: midDivider.bottomAnchor),
             mapView.leadingAnchor.constraint(equalTo: button.leadingAnchor),
             mapView.trailingAnchor.constraint(equalTo: button.trailingAnchor),
             mapView.bottomAnchor.constraint(equalTo: button.bottomAnchor),
-            mapView.heightAnchor.constraint(equalToConstant: 120),
+            mapHeight,
         ])
 
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: LocationCardField, _: UITraitCollection) in
@@ -143,14 +158,15 @@ final class LocationCardField: UIView, FieldToggleable, LocationFieldInteractabl
             midDivider.isHidden = false
 
             contentLabel.numberOfLines = 0
-            buttonHeightConstraint?.isActive = false
+            mapHeightConstraint?.constant = 120
+            dividerHeightConstraint?.constant = 1
 
             mapView.removeAnnotations(mapView.annotations)
             let annotation = MKPointAnnotation()
             annotation.coordinate = loc.coordinate
             mapView.addAnnotation(annotation)
 
-            if let title = title, !title.isEmpty {
+            if let title, !title.isEmpty {
                 contentLabel.text = title
                 contentLabel.textColor = Theme.Colors.text
             } else {
@@ -163,7 +179,8 @@ final class LocationCardField: UIView, FieldToggleable, LocationFieldInteractabl
             contentLabel.numberOfLines = 1
             contentLabel.text = String(localized: .viewLocationSearchPlaceholder)
             contentLabel.textColor = Theme.Colors.text.withAlphaComponent(0.4)
-            buttonHeightConstraint?.isActive = true
+            mapHeightConstraint?.constant = 0
+            dividerHeightConstraint?.constant = 0
         }
     }
 

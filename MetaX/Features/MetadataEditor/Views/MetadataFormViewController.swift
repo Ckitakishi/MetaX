@@ -80,6 +80,12 @@ class MetadataFormViewController: UIViewController, UITextFieldDelegate,
 
     private var keyboardObserver: KeyboardObserver?
     private var saveTask: Task<Void, Never>?
+    private(set) lazy var saveButton = UIBarButtonItem(
+        title: saveButtonTitle,
+        style: .done,
+        target: self,
+        action: #selector(save)
+    )
 
     // MARK: - Lifecycle
 
@@ -92,6 +98,13 @@ class MetadataFormViewController: UIViewController, UITextFieldDelegate,
 
         keyboardObserver = KeyboardObserver(scrollView: scrollView)
         keyboardObserver?.startObserving()
+    }
+
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        if #available(iOS 27.1, *) {
+            updateSaveButtonRepresentation()
+        }
     }
 
     // MARK: - Template Methods (subclass overrides)
@@ -134,15 +147,18 @@ class MetadataFormViewController: UIViewController, UITextFieldDelegate,
             action: #selector(cancel)
         )
 
-        let saveButton = UIBarButtonItem(
-            title: saveButtonTitle,
-            style: .done,
-            target: self,
-            action: #selector(save)
-        )
         saveButton.tintColor = Theme.Colors.accent
         saveButton.isEnabled = saveButtonInitiallyEnabled
+        saveButton.accessibilityLabel = saveButtonTitle
         navigationItem.rightBarButtonItem = saveButton
+        if #available(iOS 27.1, *) {
+            saveButton.axisBehavior = .verticalPreferred
+            updateSaveButtonRepresentation()
+            registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge) {
+                (self: MetadataFormViewController, _: UITraitCollection) in
+                self.updateSaveButtonRepresentation()
+            }
+        }
 
         view.addSubview(scrollView)
         scrollView.addSubview(stackView)
@@ -219,7 +235,7 @@ class MetadataFormViewController: UIViewController, UITextFieldDelegate,
         }
 
         NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 12),
+            stack.leadingAnchor.constraint(equalTo: container.safeAreaLayoutGuide.leadingAnchor, constant: 12),
             stack.topAnchor.constraint(equalTo: container.topAnchor, constant: 6),
             stack.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -6),
             stack.widthAnchor.constraint(equalToConstant: CGFloat(items.count * 55)),
@@ -324,6 +340,12 @@ class MetadataFormViewController: UIViewController, UITextFieldDelegate,
         return true
     }
 
+    @available(iOS 27.1, *)
+    private func updateSaveButtonRepresentation() {
+        // Keep the original text in horizontal bars; give vertical bars a compact symbol.
+        saveButton.image = traitCollection.verticalBarEdge == .unspecified ? nil : UIImage(systemName: "checkmark")
+    }
+
     // MARK: - Actions
 
     @objc private func searchLocation() {
@@ -337,14 +359,14 @@ class MetadataFormViewController: UIViewController, UITextFieldDelegate,
     @objc private func save() {
         guard saveTask == nil else { return }
         let fields = formViewModel.getPreparedFields()
-        let wasSaveButtonEnabled = navigationItem.rightBarButtonItem?.isEnabled ?? true
-        navigationItem.rightBarButtonItem?.isEnabled = false
+        let wasSaveButtonEnabled = saveButton.isEnabled
+        saveButton.isEnabled = false
 
         saveTask = Task { @MainActor [weak self] in
             guard let self else { return }
             defer {
                 saveTask = nil
-                navigationItem.rightBarButtonItem?.isEnabled = wasSaveButtonEnabled
+                saveButton.isEnabled = wasSaveButtonEnabled
             }
             guard await shouldProceedWithSave(fields: fields) else { return }
             onSave?(fields)

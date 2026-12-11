@@ -186,7 +186,7 @@ final class BatchMetadataEditViewController: MetadataFormViewController {
         }
 
         observe(viewModel: viewModel, property: { $0.hasAnyField }) { [weak self] in
-            self?.navigationItem.rightBarButtonItem?.isEnabled = $0
+            self?.saveButton.isEnabled = $0
         }
 
         // User action handling
@@ -249,32 +249,32 @@ final class BatchMetadataEditViewController: MetadataFormViewController {
 
     private func pickerValue(for field: MetadataField) -> Int? {
         switch field {
-        case .exposureProgram: return viewModel.exposureProgram
-        case .meteringMode: return viewModel.meteringMode
-        case .whiteBalance: return viewModel.whiteBalance
-        case .flash: return viewModel.flash
-        default: return nil
+        case .exposureProgram: viewModel.exposureProgram
+        case .meteringMode: viewModel.meteringMode
+        case .whiteBalance: viewModel.whiteBalance
+        case .flash: viewModel.flash
+        default: nil
         }
     }
 
     private func displayValue(for field: MetadataField, value: MetadataFieldValue) -> String {
         switch value {
         case let .string(text):
-            return text
+            text
         case let .double(number):
-            return abs(number.truncatingRemainder(dividingBy: 1)) < 1e-9
+            abs(number.truncatingRemainder(dividingBy: 1)) < 1e-9
                 ? String(format: "%.0f", number)
                 : String(format: "%.1f", number)
         case let .int(number):
-            return pickerDisplayName(for: field, rawValue: number) ?? String(number)
+            pickerDisplayName(for: field, rawValue: number) ?? String(number)
         case let .intArray(numbers):
-            return numbers.map(String.init).joined(separator: ", ")
+            numbers.map(String.init).joined(separator: ", ")
         case let .date(date):
-            return DateFormatter.localizedString(from: date, dateStyle: .medium, timeStyle: .short)
+            DateFormatter.localizedString(from: date, dateStyle: .medium, timeStyle: .short)
         case let .location(location):
-            return viewModel.locationAddress ?? ReverseGeocodingFormatter.coordinateFallback(for: location)
+            viewModel.locationAddress ?? ReverseGeocodingFormatter.coordinateFallback(for: location)
         case .null:
-            return ""
+            ""
         }
     }
 
